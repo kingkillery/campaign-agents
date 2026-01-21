@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Parallel Ralph Configuration",
+  "description": "Configuration for running multiple Ralph loops in parallel across campaign domains",
+
+  "defaults": {
+    "max_parallel_domains": 4,
+    "max_stories_per_domain": 15,
+    "max_iterations_per_loop": 20,
+    "poll_interval_seconds": 30,
+    "timeout_per_domain_minutes": 60,
+    "retry_failed_domains": true,
+    "max_domain_retries": 2
+  },
+
+  "branch_naming": {
+    "pattern": "campaign/{campaign_id}/ralph-{domain}",
+    "examples": [
+      "campaign/abc123/ralph-ui",
+      "campaign/abc123/ralph-data",
+      "campaign/abc123/ralph-infra"
+    ]
+  },
+
+  "directory_structure": {
+    "pattern": "scripts/ralph-{domain}/",
+    "files": {
+      "prd": "prd.json",
+      "progress": "progress.txt",
+      "prompt": "prompt.md",
+      "log": "last_run.log"
+    }
+  },
+
+  "domain_routing": {
+    "ui": {
+      "preferred_model": "sonnet",
+      "fallback_model": "haiku",
+      "typical_stories": ["component migration", "styling updates", "accessibility"],
+      "shared_file_patterns": ["src/components/**", "src/styles/**"]
+    },
+    "data": {
+      "preferred_model": "sonnet",
+      "fallback_model": "opus",
+      "typical_stories": ["schema changes", "api endpoints", "validation"],
+      "shared_file_patterns": ["src/models/**", "src/api/**", "prisma/**"]
+    },
+    "infra": {
+      "preferred_model": "sonnet",
+      "fallback_model": "haiku",
+      "typical_stories": ["ci/cd updates", "docker changes", "config management"],
+      "shared_file_patterns": [".github/**", "docker/**", "scripts/**"]
+    },
+    "test": {
+      "preferred_model": "haiku",
+      "fallback_model": "sonnet",
+      "typical_stories": ["unit tests", "integration tests", "e2e tests"],
+      "shared_file_patterns": ["tests/**", "**/*.test.*", "**/*.spec.*"]
+    },
+    "docs": {
+      "preferred_model": "haiku",
+      "fallback_model": "sonnet",
+      "typical_stories": ["readme updates", "api docs", "changelog"],
+      "shared_file_patterns": ["docs/**", "*.md", "CHANGELOG*"]
+    }
+  },
+
+  "conflict_detection": {
+    "strategy": "pre_execution",
+    "file_overlap_threshold": 0.2,
+    "actions": {
+      "low_overlap": "proceed",
+      "medium_overlap": "warn",
+      "high_overlap": "block_and_escalate"
+    }
+  },
+
+  "merge_strategy": {
+    "order": "by_completion_time",
+    "conflict_resolution": "spawn_conflict_integrator",
+    "post_merge_validation": {
+      "run_tests": true,
+      "run_lints": true,
+      "run_build": true
+    }
+  },
+
+  "circuit_breakers": {
+    "max_total_api_calls": 500,
+    "max_total_tokens": 2000000,
+    "pause_on_consecutive_failures": 3,
+    "abort_threshold": {
+      "failed_stories_percent": 50,
+      "failed_domains_count": 2
+    }
+  },
+
+  "checkpointing": {
+    "enabled": true,
+    "frequency": "per_story",
+    "state_file": "state/campaigns/{campaign_id}/parallel-ralph-state.json",
+    "fields_to_save": [
+      "domain_statuses",
+      "completed_merges",
+      "pending_conflicts",
+      "resource_usage"
+    ]
+  }
+}

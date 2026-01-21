@@ -1,0 +1,16 @@
+{
+  "name": "parallel-ralph",
+  "version": "1.0.0",
+  "description": "Patterns for running multiple Ralph loops in parallel across campaign domains",
+  "category": "orchestration",
+  "dependencies": ["ralph", "campaign-agents"],
+  "triggers": [
+    "parallel ralph",
+    "concurrent domains",
+    "domain parallelization",
+    "multi-loop execution",
+    "ralph orchestration",
+    "parallel stories",
+    "domain execution"
+  ]
+}
